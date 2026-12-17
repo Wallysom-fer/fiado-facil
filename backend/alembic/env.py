@@ -16,13 +16,14 @@ if config.config_file_name is not None:
 
 # add your model's MetaData object here
 # for 'autogenerate' support
-# from myapp import mymodel
-# target_metadata = mymodel.Base.metadata
-from app import models  # noqa: F401
-from app.database import Base, settings
+from app.core.config import get_settings
+from app.infrastructure.database import models  # noqa: F401  (registra as tabelas)
+from app.infrastructure.database.base import Base
 
-config.set_main_option('sqlalchemy.url', settings.database_url.replace('%', '%%'))
 target_metadata = Base.metadata
+
+# A URL do banco vem das variáveis de ambiente/.env, não do alembic.ini.
+config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

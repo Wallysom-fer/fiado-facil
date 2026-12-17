@@ -1,13 +1,41 @@
+# Sobe banco, API e frontend:  docker compose up --build
+#   Frontend: http://localhost:5173   API: http://localhost:8000/docs
 services:
   db:
-    image: postgres:17
+    image: postgres:16-alpine
     environment:
       POSTGRES_USER: fiado
       POSTGRES_PASSWORD: fiado
       POSTGRES_DB: fiado_facil
-    ports:
-      - "5432:5432"
     volumes:
-      - dados:/var/lib/postgresql/data
+      - dados_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fiado -d fiado_facil"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://fiado:fiado@db:5432/fiado_facil
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-troque-por-uma-chave-secreta-com-32-caracteres-ou-mais}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
 volumes:
-  dados:
+  dados_postgres:
