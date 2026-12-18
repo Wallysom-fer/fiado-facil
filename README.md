@@ -55,7 +55,40 @@ Desenvolver um sistema web que facilite o gerenciamento de vendas fiadas, permit
 
 ## Configuração
 
-As instruções de instalação e execução serão adicionadas durante o desenvolvimento
+### Pré-requisitos
+
+Git, Docker, Python 3.11+ com [uv](https://docs.astral.sh/uv/) e Node.js.
+
+### Opção 1: tudo pelo Docker
+
+```
+docker compose up --build
+```
+
+Frontend em http://localhost:5173 e documentação da API em http://localhost:8000/docs.
+
+### Opção 2: desenvolvimento local
+
+```
+docker compose up -d db
+
+cd backend
+cp .env.example .env
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload
+```
+
+Em outro terminal:
+
+```
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Testes do backend: `cd backend && uv run pytest`
 
 ## Uso de Inteligência Artificial
 
